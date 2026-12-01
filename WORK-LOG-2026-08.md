@@ -265,10 +265,10 @@ the files actually edited, `git diff` to confirm nothing else moved, then commit
 push. Comparing every tracked file's hash against the clone is a cheap way to spot
 which files really changed and whether the zip has fallen behind.
 
-**Deploying:** push to `main`, then Galya triggers the build (editing any file on
-github.com from her phone works). Bump the cache-buster in `index.html` for any
+**Deploying:** the live site is `https://sup-cruis.vercel.app`, deployed from
+`main` of `github.com/bivlios/sup-cruis` (the `bivlios` remote). Push there. Bump the cache-buster in `index.html` for any
 changed JS/CSS, or clients keep serving the old file. Current versions:
-`app.js?v=20260810d`, `enhancements.js?v=20260811a`, `supabase-sync.js?v=8`,
+`app.js?v=20260810d`, `enhancements.js?v=20260811a`, `supabase-sync.js?v=9`,
 `enhancements.css?v=20260810d`.
 
 **Running locally:** `python3 -m http.server 8765` in the project folder, then
@@ -276,7 +276,7 @@ changed JS/CSS, or clients keep serving the old file. Current versions:
 database — signing in locally opens the live workspace.
 
 **Supabase:** project `fslgdiuuaekxadzuuzkk`. Keep Site URL and Redirect URLs
-pointed at `https://sup-cruise.vercel.app` (plus `http://localhost:8765` for local
+pointed at `https://sup-cruis.vercel.app` (plus `http://localhost:8765` for local
 work) or password-reset links dead-end.
 
 **Adding a user:** Authentication → Users → Add user, then

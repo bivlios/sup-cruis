@@ -10,7 +10,7 @@ SUP CRUISE — הנחיות מעודכנות לבדיקת אב־הטיפוס ע�
       git push
 3. Vercel מזהה את הדחיפה ומתחיל פריסה אוטומטית. אפשר לעקוב בלוח הבקרה של Vercel, בלשונית Deployments.
 4. המתיני עד שהפריסה מסומנת Ready.
-5. העתיקי את כתובת ה־Production מלוח הבקרה. לדוגמה: https://sup-cruise.vercel.app
+5. העתיקי את כתובת ה־Production מלוח הבקרה. לדוגמה: https://sup-cruis.vercel.app
 6. שלחי להדר שני קישורים:
    - האפליקציה: כתובת ה־Production
    - טופס המשוב: אותה כתובת, ובסופה ‎/feedback-form.html

@@ -186,7 +186,7 @@
   togglePassword?.addEventListener('click',()=>{const visible=password.type==='text';password.type=visible?'password':'text';togglePassword.textContent=visible?'Show':'Hide';togglePassword.setAttribute('aria-label',visible?'Show password':'Hide password')});
   [email,password].forEach(input=>input?.addEventListener('pointerdown',()=>input.focus(),{passive:true}));
   forgot?.addEventListener('click',async()=>{const address=email.value.trim();if(!address){setMessage('Enter your email address first.');email.focus();return}setMessage('Sending a password reset email…');const {error}=await client.auth.resetPasswordForEmail(address,{redirectTo:window.location.origin});setMessage(error?error.message:'Check your email for a password reset link.')});
-  resetForm?.addEventListener('submit',async event=>{event.preventDefault();if(newPassword.value!==confirmPassword.value){setMessage('The passwords do not match.');return}setMessage('Saving your new password…');const {error}=await client.auth.updateUser({password:newPassword.value});if(error){setMessage(error.message);return}resetForm.hidden=true;form.hidden=false;forgot.hidden=false;setMessage('Password updated. You can continue using the app.')});
+  resetForm?.addEventListener('submit',async event=>{event.preventDefault();if(newPassword.value!==confirmPassword.value){setMessage('The passwords do not match.');return}setMessage('Saving your new password…');const {error}=await client.auth.updateUser({password:newPassword.value});if(error){setMessage(error.message);return}recoveryPending=false;resetForm.hidden=true;form.hidden=false;forgot.hidden=false;setMessage('Password updated. You can continue using the app.');const {data:{session}}=await client.auth.getSession();if(session?.user)openWorkspace(session.user)});
   // getSession() and onAuthStateChange BOTH report the same session at start-up: supabase-js v2
   // emits INITIAL_SESSION as soon as the listener subscribes, then SIGNED_IN, then TOKEN_REFRESHED
   // on focus and roughly hourly. Each one used to re-run the whole open sequence - re-reading the
@@ -232,7 +232,10 @@
   }
   form?.addEventListener('submit',async event=>{event.preventDefault();setMessage('Signing in…');const {data,error}=await client.auth.signInWithPassword({email:document.querySelector('#authEmail').value.trim(),password:document.querySelector('#authPassword').value});if(error){setMessage(error.message);return}await openWorkspace(data.user)});
   signOut?.addEventListener('click',()=>client.auth.signOut());
-  client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){form.hidden=true;forgot.hidden=true;resetForm.hidden=false;setMessage('Choose a new password.');showGate();return}if(session?.user)openWorkspace(session.user);else{currentUser=null;workspaceId=null;lastSyncedAt=null;openedUserId=null;setWhoami('');showGate()}});
+  // While a reset is pending, keep the new-password form up: the recovery link creates a real session,
+  // and INITIAL_SESSION / SIGNED_IN would otherwise open the workspace right over the form.
+  let recoveryPending=/(^|[#&?])type=recovery(&|$)/.test(String(window.location.hash)+'&'+String(window.location.search));
+  client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recoveryPending=true;if(recoveryPending&&session?.user){form.hidden=true;forgot.hidden=true;resetForm.hidden=false;setMessage('Choose a new password.');showGate();return}if(event==='PASSWORD_RECOVERY'){form.hidden=true;forgot.hidden=true;resetForm.hidden=false;setMessage('Choose a new password.');showGate();return}if(session?.user)openWorkspace(session.user);else{currentUser=null;workspaceId=null;lastSyncedAt=null;openedUserId=null;setWhoami('');showGate()}});
   // .catch matters: without it a rejected session lookup (offline, DNS blocked) leaves both the
   // gate and the shell hidden, i.e. a blank page with no way forward.
   // Supabase reports link failures (expired, already used, redirect not allow-listed) in the URL,
